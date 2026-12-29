@@ -1,0 +1,25 @@
+name: RealityHomeMR
+options: {bundleIdPrefix: com.example, deploymentTarget: {iOS: "17.0"}}
+targets:
+  RealityHomeMR:
+    type: application
+    platform: iOS
+    sources: [App, HandTracking, Gestures, MR, UI]
+    info:
+      path: Info.plist
+      properties:
+        NSCameraUsageDescription: Камера нужна для AR и отслеживания рук. Видео не записывается и не отправляется.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeRight]
+        UIRequiresFullScreen: true
+    settings: {base: {TARGETED_DEVICE_FAMILY: "1"}}
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{target: RealityHomeMR}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES}}
+schemes:
+  RealityHomeMR:
+    build: {targets: {RealityHomeMR: all}}
+    test: {targets: [Tests]}
