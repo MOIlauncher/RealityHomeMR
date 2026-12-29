@@ -1,0 +1,46 @@
+
+name: RealityHome MR iOS Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          cd RealityHomeMR
+          xcodegen generate
+
+      - name: Find scheme
+        id: scheme
+        run: |
+          cd RealityHomeMR
+          xcodebuild -list -json > schemes.json
+          SCHEME=$(python3 -c \
+            "import json; d=json.load(open('schemes.json')); print(d['project']['schemes'][0])")
+          echo "name=$SCHEME" >> "$GITHUB_OUTPUT"
+
+      - name: Build iOS archive
+        run: |
+          cd RealityHomeMR
+          xcodebuild archive \
+            -project *.xcodeproj \
+            -scheme "${{ steps.scheme.outputs.name }}" \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/RealityHomeMR.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: RealityHomeMR-unsigned-archive
+          path: ${{ runner.temp }}/RealityHomeMR.xcarchive
